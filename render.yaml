@@ -1,0 +1,69 @@
+# Render Blueprint voor mariannevanleeuwen.com (statische site)
+# In Render: New > Blueprint > kies deze repository.
+services:
+  - type: web
+    runtime: static
+    name: mariannevanleeuwen-site
+    branch: main
+    autoDeployTrigger: commit
+    # Bouwt de site in public/ (zonder doorstuurpagina's, die staan hieronder als 301-redirects)
+    buildCommand: python3 build.py --render
+    staticPublishPath: ./public
+    # Elke pull request krijgt een eigen preview-link
+    previews:
+      generation: automatic
+
+    # Zet deze aan zodra de site live mag. Daarna de DNS bij je domeinprovider naar Render laten wijzen.
+    # domains:
+    #   - mariannevanleeuwen.com
+    #   - www.mariannevanleeuwen.com
+
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /style.css
+        name: Cache-Control
+        value: public, max-age=3600
+
+    # Oude WordPress-adressen sturen permanent (301) door
+    routes:
+      - type: redirect
+        source: /example-page*
+        destination: /over-mij/
+      - type: redirect
+        source: /category/uncategorized*
+        destination: /onderwerpen/
+      - type: redirect
+        source: /category/fietsen*
+        destination: /onderwerpen/
+      - type: redirect
+        source: /category/ondernemen*
+        destination: /onderwerpen/
+      - type: redirect
+        source: /iedereen-op-de-fiets*
+        destination: /
+      - type: redirect
+        source: /groene-revolutie*
+        destination: /
+      - type: redirect
+        source: /author*
+        destination: /over-mij/
+      - type: redirect
+        source: /feed*
+        destination: /
+      - type: redirect
+        source: /beheer*
+        destination: /
+      - type: redirect
+        source: /page*
+        destination: /
+      - type: redirect
+        source: /20*
+        destination: /onderwerpen/

@@ -2,8 +2,12 @@
 
 Statische site van Marianne van Leeuwen: *Groeikracht voor wereldverbeteraars*. Geen WordPress, geen database, geen plugins: alleen HTML en één stylesheet.
 
-## Live zetten
-Upload de inhoud van `dist/` naar een statische host (Netlify, Cloudflare Pages, GitHub Pages of gewone webhosting).
+## Live zetten op Render
+In `render.yaml` staat alles klaar. In Render: **New → Blueprint** en kies deze repository. Render draait `python3 build.py --render` en zet de map `public/` online. Elke push naar `main` wordt automatisch gedeployed, en elke pull request krijgt een eigen preview-link.
+
+Oude WordPress-adressen sturen op Render permanent (301) door; die regels staan onderaan `render.yaml`. Het eigen domein staat er klaar maar uitgezet (`domains:`). Zet het aan zodra de site live mag, en laat dan de DNS naar Render wijzen.
+
+Elders hosten kan ook: upload de map `dist/` naar een willekeurige statische host.
 
 ## Lokaal bekijken
 ```bash
