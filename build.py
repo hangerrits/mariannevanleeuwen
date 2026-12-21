@@ -4,6 +4,7 @@
 Gebruik:
   python3 build.py            -> dist/     (nette URL's: /groene-revolutie/)
   python3 build.py --preview  -> preview/  (links eindigen op index.html, werkt overal)
+  python3 build.py --render   -> public/   (voor Render: redirects staan in render.yaml)
 """
 import html, re, sys, shutil, math
 from pathlib import Path
@@ -11,7 +12,9 @@ from datetime import datetime
 
 ROOT = Path(__file__).parent
 PREVIEW = "--preview" in sys.argv
-OUT = ROOT / ("preview" if PREVIEW else "dist")
+# --render: bouwt in public/ zonder doorstuurpagina's; Render doet die redirects zelf (zie render.yaml)
+RENDER = "--render" in sys.argv
+OUT = ROOT / ("preview" if PREVIEW else "public" if RENDER else "dist")
 SITE_URL = "https://mariannevanleeuwen.com"
 SITE_NAME = "Marianne van Leeuwen"
 TAGLINE = "Groeikracht voor wereldverbeteraars. Strategie, communicatie en slimme organisatie voor goeie groei."
@@ -178,6 +181,8 @@ def write(path, content):
 
 
 def redirect(old, new):
+    if RENDER:
+        return  # op Render: 301-redirect via render.yaml
     pg = Page(old)
     href = pg.url(new)
     write(old, f'<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Doorsturen…</title>'
@@ -187,6 +192,8 @@ def redirect(old, new):
 
 # ---------------------------------------------------------------- pages
 def build():
+    if RENDER and OUT.exists():
+        shutil.rmtree(OUT)  # op Render altijd schoon beginnen
     OUT.mkdir(parents=True, exist_ok=True)  # overschrijft bestaande bestanden
     shutil.copy(ROOT / "assets/style.css", OUT / "style.css")
     shutil.copy(ROOT / "assets/favicon.svg", OUT / "favicon.svg")
